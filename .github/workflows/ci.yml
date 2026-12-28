@@ -31,3 +31,13 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y jq
       - name: Run tests
         run: make test
+
+  ci:
+    if: always()
+    needs: [shellcheck, test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
